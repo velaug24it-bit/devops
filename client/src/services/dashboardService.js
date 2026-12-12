@@ -10,6 +10,11 @@ const dashboardService = {
     const { data } = await api.get('/dashboard/recent-activities', { params: { limit } });
     return data;
   },
+
+  async seedDemo() {
+    const { data } = await api.post('/dashboard/seed-demo');
+    return data;
+  },
 };
 
 export default dashboardService;

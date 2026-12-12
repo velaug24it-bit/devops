@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import toast from 'react-hot-toast';
-import { KeyRound, Moon, Sun, User } from 'lucide-react';
+import { KeyRound, Moon, Sparkles, Sun, User } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import authService from '../services/authService';
+import dashboardService from '../services/dashboardService';
 import { extractApiError, formatDateTime } from '../utils/formatters';
 
 export default function Settings() {
@@ -19,6 +20,19 @@ export default function Settings() {
     confirmNewPassword: '',
   });
   const [savingPassword, setSavingPassword] = useState(false);
+  const [seedingDemo, setSeedingDemo] = useState(false);
+
+  const handleLoadSampleData = async () => {
+    setSeedingDemo(true);
+    try {
+      await dashboardService.seedDemo();
+      toast.success('Sample applications, deployments, and incidents loaded');
+    } catch (error) {
+      toast.error(extractApiError(error, 'Could not load sample data'));
+    } finally {
+      setSeedingDemo(false);
+    }
+  };
 
   const handleProfileSubmit = async (e) => {
     e.preventDefault();
@@ -231,6 +245,29 @@ export default function Settings() {
           >
             <Sun className="h-4 w-4" />
             Light Mode
+          </button>
+        </div>
+      </div>
+
+      {/* Sample Workspace Data */}
+      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+              Sample Workspace Data
+            </h2>
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              Populate an empty workspace with 6 example applications, 14 deployments, and 6 incidents.
+            </p>
+          </div>
+          <button
+            type="button"
+            disabled={seedingDemo}
+            onClick={handleLoadSampleData}
+            className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+          >
+            <Sparkles className="h-3.5 w-3.5" />
+            {seedingDemo ? 'Loading...' : 'Load Sample Data'}
           </button>
         </div>
       </div>

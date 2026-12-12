@@ -180,14 +180,21 @@ VITE_API_URL=http://localhost:5000/api
 # 1. Install dependencies for both server and client
 npm run install:all
 
-# 2. Start backend Express API (port 5000)
+# 2. (Optional) Seed the demo account and realistic example dataset into MongoDB
+npm run seed:server
+
+# 3. Start backend Express API (port 5000)
 npm run dev:server
 
-# 3. Start frontend Vite dev server (port 5173)
+# 4. Start frontend Vite dev server (port 5173)
 npm run dev:client
 ```
 
 Open `http://localhost:5173` in your browser.
+
+### Demo Account & Sample Data
+- After running `npm run seed:server`, you can click **Demo Login** on `/login` (`demo@devopspulse.dev` / `DemoPass123!`) to explore 6 sample applications, 14 simulated deployments, 6 incidents across all severities, and audit trail events.
+- Newly registered accounts can also click **Load Sample Data** from an empty Dashboard (or Settings) via `POST /api/dashboard/seed-demo`.
 
 ---
 

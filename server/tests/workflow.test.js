@@ -249,4 +249,29 @@ describe('Core DevOpsPulse End-to-End API Workflows', () => {
     expect(activitiesRes.statusCode).toBe(200);
     expect(activitiesRes.body.data.length).toBeGreaterThanOrEqual(5);
   });
+
+  test('Seeds realistic demo dataset into an empty workspace and prevents duplicate seeding', async () => {
+    const { token } = await createAuthUser({ email: 'seeder@frigga.dev' });
+
+    const seedRes = await request(app)
+      .post('/api/dashboard/seed-demo')
+      .set('Authorization', `Bearer ${token}`);
+
+    expect(seedRes.statusCode).toBe(201);
+    expect(seedRes.body.data.applications).toBe(6);
+    expect(seedRes.body.data.deployments).toBe(14);
+    expect(seedRes.body.data.incidents).toBe(6);
+
+    const duplicateSeed = await request(app)
+      .post('/api/dashboard/seed-demo')
+      .set('Authorization', `Bearer ${token}`);
+    expect(duplicateSeed.statusCode).toBe(409);
+
+    const statsRes = await request(app)
+      .get('/api/dashboard/stats')
+      .set('Authorization', `Bearer ${token}`);
+    expect(statsRes.statusCode).toBe(200);
+    expect(statsRes.body.data.summary.totalApplications).toBe(6);
+    expect(statsRes.body.data.summary.totalDeployments).toBe(14);
+  });
 });

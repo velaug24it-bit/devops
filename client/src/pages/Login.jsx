@@ -1,9 +1,12 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { Eye, EyeOff, LogIn } from 'lucide-react';
+import { Eye, EyeOff, LogIn, Sparkles } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { extractApiError } from '../utils/formatters';
+
+const DEMO_EMAIL = 'demo@devopspulse.dev';
+const DEMO_PASS = 'DemoPass123!';
 
 export default function Login() {
   const { login } = useAuth();
@@ -37,6 +40,20 @@ export default function Login() {
       navigate('/');
     } catch (error) {
       toast.error(extractApiError(error, 'Invalid email or password'));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleDemoLogin = async () => {
+    setForm({ email: DEMO_EMAIL, password: DEMO_PASS });
+    setSubmitting(true);
+    try {
+      await login({ email: DEMO_EMAIL, password: DEMO_PASS });
+      toast.success('Signed in to Demo Engineer workspace');
+      navigate('/');
+    } catch (error) {
+      toast.error(extractApiError(error, 'Demo account is not seeded yet. Please register or run server seed.'));
     } finally {
       setSubmitting(false);
     }
@@ -103,6 +120,28 @@ export default function Login() {
           {submitting ? 'Signing in...' : 'Sign In'}
         </button>
       </form>
+
+      <div className="mt-5 rounded-xl border border-indigo-200 dark:border-indigo-900/60 bg-indigo-50/70 dark:bg-indigo-950/30 p-3.5">
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <p className="text-xs font-semibold text-indigo-800 dark:text-indigo-200">
+              Explore Pre-Populated Demo
+            </p>
+            <p className="mt-0.5 font-mono text-[11px] text-indigo-600 dark:text-indigo-400">
+              {DEMO_EMAIL} / {DEMO_PASS}
+            </p>
+          </div>
+          <button
+            type="button"
+            disabled={submitting}
+            onClick={handleDemoLogin}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+          >
+            <Sparkles className="h-3.5 w-3.5" />
+            Demo Login
+          </button>
+        </div>
+      </div>
 
       <p className="mt-6 text-center text-sm text-slate-500 dark:text-slate-400">
         Don&apos;t have an account?{' '}

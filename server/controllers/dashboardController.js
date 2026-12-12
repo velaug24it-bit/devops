@@ -4,6 +4,8 @@ const Incident = require('../models/Incident');
 const Activity = require('../models/Activity');
 const asyncHandler = require('../utils/asyncHandler');
 const { buildOwnershipFilter } = require('../utils/queryHelpers');
+const seedDemoDataForUser = require('../utils/seedDemoData');
+const { ApiError } = require('../middleware/errorMiddleware');
 
 /**
  * Generates an ordered list of YYYY-MM-DD strings for the last N days.
@@ -194,7 +196,26 @@ const getRecentActivities = asyncHandler(async (req, res) => {
   });
 });
 
+/**
+ * @desc    Populate sample applications, deployments, incidents, and activities for the logged-in user
+ * @route   POST /api/dashboard/seed-demo
+ * @access  Private
+ */
+const seedDemoData = asyncHandler(async (req, res) => {
+  const result = await seedDemoDataForUser(req.user._id);
+  if (!result.seeded) {
+    throw new ApiError(409, 'Your workspace already contains applications. Sample data can only be loaded into an empty workspace.');
+  }
+
+  res.status(201).json({
+    success: true,
+    message: 'Sample DevOpsPulse dataset loaded successfully',
+    data: result.counts,
+  });
+});
+
 module.exports = {
   getDashboardStats,
   getRecentActivities,
+  seedDemoData,
 };

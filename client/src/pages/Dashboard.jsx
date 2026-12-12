@@ -14,6 +14,7 @@ import {
   RefreshCw,
   Rocket,
   ShieldCheck,
+  Sparkles,
   XCircle,
 } from 'lucide-react';
 import dashboardService from '../services/dashboardService';
@@ -34,6 +35,7 @@ export default function Dashboard() {
   const [activities, setActivities] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [seeding, setSeeding] = useState(false);
 
   const loadDashboard = async (isManual = false) => {
     if (isManual) setRefreshing(true);
@@ -49,6 +51,19 @@ export default function Dashboard() {
     } finally {
       setLoading(false);
       setRefreshing(false);
+    }
+  };
+
+  const handleLoadSampleData = async () => {
+    setSeeding(true);
+    try {
+      await dashboardService.seedDemo();
+      toast.success('Loaded 6 sample apps, 14 deployments, and 6 incidents');
+      await loadDashboard(true);
+    } catch (error) {
+      toast.error(extractApiError(error, 'Failed to load sample data'));
+    } finally {
+      setSeeding(false);
     }
   };
 
@@ -109,6 +124,33 @@ export default function Dashboard() {
           </Link>
         </div>
       </div>
+
+      {/* Empty Workspace Quick-Seed Banner */}
+      {(summary.totalApplications ?? 0) === 0 && (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-indigo-200 dark:border-indigo-900/60 bg-indigo-50/80 dark:bg-indigo-950/40 p-4">
+          <div className="flex items-start gap-3">
+            <Sparkles className="h-5 w-5 shrink-0 text-indigo-600 dark:text-indigo-400 mt-0.5" />
+            <div>
+              <p className="text-sm font-semibold text-indigo-900 dark:text-indigo-200">
+                Your workspace is currently empty
+              </p>
+              <p className="mt-0.5 text-xs text-indigo-700/90 dark:text-indigo-300/80">
+                Load realistic sample applications, simulated deployments, incidents, and audit
+                logs into MongoDB to explore all charts and workflows right away.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            disabled={seeding}
+            onClick={handleLoadSampleData}
+            className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+          >
+            <Sparkles className="h-3.5 w-3.5" />
+            {seeding ? 'Loading Sample Data...' : 'Load Sample Data'}
+          </button>
+        </div>
+      )}
 
       {/* 8 Required KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
