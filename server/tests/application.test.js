@@ -254,7 +254,7 @@ describe('Applications API', () => {
     // Seed a deployment + incident directly to verify cascade
     const dep = await Deployment.create({
       application: appId,
-      user: mongoose.Types.ObjectId(user._id),
+      user: new mongoose.Types.ObjectId(user._id),
       version: 'v1.0.0',
       environment: 'Production',
       branch: 'main',
@@ -267,7 +267,7 @@ describe('Applications API', () => {
       application: appId,
       severity: 'High',
       status: 'Open',
-      createdBy: mongoose.Types.ObjectId(user._id),
+      createdBy: new mongoose.Types.ObjectId(user._id),
     });
 
     const del = await request(app)
