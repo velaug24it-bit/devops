@@ -224,12 +224,17 @@ npm run build:client
 
 ## 11. Screenshots
 
-*(Add screenshots of your local or deployed instance after capturing them:)*
-- `docs/screenshots/dashboard.png` — Operations Dashboard (KPIs & Charts)
-- `docs/screenshots/applications.png` — Applications Registry & Details
-- `docs/screenshots/deployments.png` — Simulated Deployment Pipeline
-- `docs/screenshots/incidents.png` — Incident Triage & Resolution
-- `docs/screenshots/analytics.png` — 7/30/90-Day Reliability Analytics
+### Authentication & Sign-In
+![DevOpsPulse Authentication Page](docs/screenshots/login.jpg)
+
+### Operations Dashboard — Live KPIs Overview
+![DevOpsPulse Operations Dashboard Overview](docs/screenshots/dashboard-overview.png)
+
+### Operations Dashboard — Reliability & Deployment Charts
+![DevOpsPulse Dashboard Charts](docs/screenshots/dashboard-charts.png)
+
+### Incident Management & Triage
+![DevOpsPulse Incidents Management](docs/screenshots/incidents.jpg)
 
 ---
 
