@@ -3,11 +3,17 @@ const jwt = require('jsonwebtoken');
 const REFRESH_COOKIE_NAME = 'devopspulse_rt';
 
 function getAccessSecret() {
-  return process.env.JWT_ACCESS_SECRET || 'dev_fallback_access_secret_change_me';
+  if (!process.env.JWT_ACCESS_SECRET) {
+    throw new Error('JWT_ACCESS_SECRET environment variable is required in production.');
+  }
+  return process.env.JWT_ACCESS_SECRET;
 }
 
 function getRefreshSecret() {
-  return process.env.JWT_REFRESH_SECRET || 'dev_fallback_refresh_secret_change_me';
+  if (!process.env.JWT_REFRESH_SECRET) {
+    throw new Error('JWT_REFRESH_SECRET environment variable is required in production.');
+  }
+  return process.env.JWT_REFRESH_SECRET;
 }
 
 function signAccessToken(user) {
@@ -33,9 +39,8 @@ function signRefreshToken(user) {
 }
 
 function getRefreshCookieOptions() {
-  const isProd = process.env.NODE_ENV === 'production';
-  const secure = process.env.COOKIE_SECURE ? process.env.COOKIE_SECURE === 'true' : isProd;
-  const sameSite = process.env.COOKIE_SAME_SITE || (isProd ? 'none' : 'lax');
+  const secure = process.env.COOKIE_SECURE ? process.env.COOKIE_SECURE === 'true' : false;
+  const sameSite = process.env.COOKIE_SAME_SITE || 'lax';
 
   return {
     httpOnly: true,
